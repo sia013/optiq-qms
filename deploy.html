@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy OptiQRegistry — OptiQ on QMS Testnet</title>
+<meta name="robots" content="noindex">
+<style>
+  body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 80% -10%,#2a1e5c66,transparent),#07090f;
+    color:#eef1ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:680px;margin:0 auto;padding:36px 18px 60px}
+  h1{font-size:28px;margin:0 0 6px}
+  .sub{color:#98a2c3;margin-bottom:22px;line-height:1.55}
+  .card{background:#0e1220;border:1px solid #1e2745;border-radius:18px;padding:20px;margin-bottom:16px}
+  .card h2{margin:0 0 10px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#a78bfa}
+  p,li{color:#c6cdea;line-height:1.65;font-size:15px}
+  code{background:#0008;border:1px solid #1e2745;border-radius:6px;padding:1px 6px;word-break:break-all}
+  button{appearance:none;border:1px solid #7c5cf0;background:linear-gradient(135deg,#7c5cf0,#4f46e5);
+    color:#fff;border-radius:12px;padding:13px 22px;font-size:16px;font-weight:800;cursor:pointer}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.secondary{background:#121830;border-color:#1e2745;color:#eef1ff;padding:9px 14px;font-size:14px}
+  .status{margin-top:14px;min-height:24px;line-height:1.6;word-break:break-all}
+  a{color:#22d3ee}
+  .addr{font-size:17px;font-weight:800;word-break:break-all}
+  .ok{color:#34d399}.err{color:#f87171}.wait{color:#fbbf24}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Deploy OptiQRegistry</h1>
+  <p class="sub">This page deploys the OptiQ registry contract to <strong>QMS Testnet</strong>
+  (chain ID 19480) from <strong>your own wallet</strong>, so you are the deployer of record.
+  The contract holds no funds and has no owner or admin functions.</p>
+
+  <div class="card">
+    <h2>Before you deploy</h2>
+    <ul>
+      <li>Use your main builder wallet.</li>
+      <li>You need a little test QMS for gas — free from the
+        <a href="https://faucet.testnet.qms.finance" target="_blank" rel="noopener">QMS faucet</a>.</li>
+      <li>The page will ask your wallet to add/switch to QMS Testnet, then confirm one deployment transaction.</li>
+    </ul>
+    <button id="deployBtn">Connect &amp; deploy</button>
+    <div class="status" id="status"></div>
+    <div id="result" hidden>
+      <p>Contract address:</p>
+      <p class="addr" id="addr"></p>
+      <p>
+        <button class="secondary" id="copyBtn">Copy address</button>
+        <a id="explorerLink" href="#" target="_blank" rel="noopener">View on QMS explorer</a>
+      </p>
+      <p>Send this address to Muse to wire it into the app, or paste it into the
+      “Contract deployment pending” box on the OptiQ home page to use it immediately.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Verify the source</h2>
+    <p>On <a href="https://testnet.qmsscan.io" target="_blank" rel="noopener">testnet.qmsscan.io</a>,
+    open the contract → Verify &amp; Publish, with:</p>
+    <ul>
+      <li>Compiler: <code>0.8.24+commit.e11b9ed9</code></li>
+      <li>Optimization: <code>Yes, 200 runs</code></li>
+      <li>License: <code>MIT</code></li>
+      <li>Constructor arguments: <code>none</code></li>
+      <li>Source: <code>contracts/OptiQRegistry.sol</code> from the repo</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const BYTECODE = /*BYTECODE_START*/"0x608060405234801561000f575f80fd5b50610c8a8061001d5f395ff3fe608060405234801561000f575f80fd5b506004361061007a575f3560e01c80637fbd0678116100585780637fbd0678146100c0578063bf22c457146100d3578063c65052f414610154578063d71aff82146101c1575f80fd5b80631ace87b31461007e5780634b04d66e146100945780634b4b0c071461009d575b5f80fd5b5f545b6040519081526020015b60405180910390f35b61008160025481565b6100b06100ab366004610a32565b6101e1565b604051901515815260200161008b565b6100816100ce366004610ac6565b6105cd565b6100e66100e1366004610b17565b61086a565b604080516001600160a01b039a8b168152602081019990995260ff9097169688019690965261ffff948516606088015293909216608086015267ffffffffffffffff1660a085015263ffffffff1660c08401529290921660e08201526101008101919091526101200161008b565b61019a610162366004610b2e565b6001600160a01b03165f9081526001602052604090205463ffffffff808216926401000000008304821692600160401b900490911690565b6040805163ffffffff9485168152928416602084015292169181019190915260600161008b565b6101d46101cf366004610b17565b610935565b60405161008b9190610b5b565b5f805485106102035760405163c0a8563160e01b815260040160405180910390fd5b5f80868154811061021657610216610ba2565b5f9182526020909120600690910201600281015490915060ff16841461024f576040516367f41ed560e11b815260040160405180910390fd5b5f805b858110156102f35760028301546301000000900461ffff1687878381811061027c5761027c610ba2565b90506020020160208101906102919190610bb6565b61ffff1611156102b45760405163600feba160e11b815260040160405180910390fd5b8686828181106102c6576102c6610ba2565b90506020020160208101906102db9190610bb6565b6102e99061ffff1683610be3565b9150600101610252565b5080612710146103165760405163d7e3bc7d60e01b815260040160405180910390fd5b600182600201600d8282829054906101000a900463ffffffff1661033a9190610bfc565b92506101000a81548163ffffffff021916908363ffffffff160217905550600160025f82825461036a9190610be3565b9091555050335f908152600160208190526040822080549192909161039690849063ffffffff16610bfc565b92506101000a81548163ffffffff021916908363ffffffff16021790555081600401548413925082156105855760038201546001600160a01b0316158015906103ec575060038201546001600160a01b03163314155b1561044b5760038201546001600160a01b03165f908152600160208190526040909120805460089061042c908490600160401b900463ffffffff16610c20565b92506101000a81548163ffffffff021916908363ffffffff1602179055505b60038201546001600160a01b031633146104ac57335f908152600160208190526040909120805460089061048d908490600160401b900463ffffffff16610bfc565b92506101000a81548163ffffffff021916908363ffffffff1602179055505b6003820180546001600160a01b03191633179055600482018490556104d4600583015f6109f5565b5f5b8581101561054c57826005018787838181106104f4576104f4610ba2565b90506020020160208101906105099190610bb6565b8154600180820184555f938452602090932060108204018054600f9092166002026101000a61ffff818102199093169390921691909102919091179055016104d6565b50604051848152339088907f3106b8f037e60a7a6e0f9fcb17e8f0412ab9fb0768b40ecd1223e8d394bba34d9060200160405180910390a35b604080518581528415156020820152339189917fa3069242d3450476208f1ae69205b25fe280cd5ae22a44a3a1043e72f4592803910160405180910390a35050949350505050565b5f60028460ff1610806105e3575060208460ff16115b1561060157604051634b454d1360e11b815260040160405180910390fd5b6127108361ffff16111561062857604051631bb6feab60e11b815260040160405180910390fd5b61ffff8216158061063e57506127108261ffff16115b1561065c57604051631899ca6b60e21b815260040160405180910390fd5b61271061067061ffff841660ff8716610c3d565b101561068f57604051631899ca6b60e21b815260040160405180910390fd5b505f805460018082018355600682027f290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563810180546001600160a01b0319163390811782557f290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e56483018a90557f290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e5658301805467ffffffffffffffff421665010000000000026cffffffffffffffff00000000001961ffff8b8116630100000002919091166cffffffffffffffffffff00000019918d166101000262ffffff1990941660ff8f1617939093171691909117179055600160ff1b7f290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e567909301929092559084526020829052604090932080549293926004906107db90849063ffffffff64010000000090910416610bfc565b92506101000a81548163ffffffff021916908363ffffffff160217905550336001600160a01b0316827f0c9ef066a2b380ba21c7f07e6e45e048209454dc5b9fd231f0fe884f62c7b6a288888888604051610859949392919093845260ff92909216602084015261ffff908116604084015216606082015260800190565b60405180910390a350949350505050565b5f805f805f805f805f80805490508a106108975760405163c0a8563160e01b815260040160405180910390fd5b5f808b815481106108aa576108aa610ba2565b5f918252602090912060069091020180546001820154600283015460038401546004909401546001600160a01b039384169e50919c5060ff81169b5061ffff610100820481169b506301000000820416995067ffffffffffffffff65010000000000820416985063ffffffff600160681b909104169650911693509150509193959799909294969850565b5f5460609082106109595760405163c0a8563160e01b815260040160405180910390fd5b5f828154811061096b5761096b610ba2565b905f5260205f2090600602016005018054806020026020016040519081016040528092919081815260200182805480156109e957602002820191905f5260205f20905f905b82829054906101000a900461ffff1661ffff16815260200190600201906020826001010492830192600103820291508084116109b05790505b50505050509050919050565b5080545f8255600f0160109004905f5260205f2090810190610a179190610a1a565b50565b5b80821115610a2e575f8155600101610a1b565b5090565b5f805f8060608587031215610a45575f80fd5b84359350602085013567ffffffffffffffff80821115610a63575f80fd5b818701915087601f830112610a76575f80fd5b813581811115610a84575f80fd5b8860208260051b8501011115610a98575f80fd5b95986020929092019750949560400135945092505050565b803561ffff81168114610ac1575f80fd5b919050565b5f805f8060808587031215610ad9575f80fd5b84359350602085013560ff81168114610af0575f80fd5b9250610afe60408601610ab0565b9150610b0c60608601610ab0565b905092959194509250565b5f60208284031215610b27575f80fd5b5035919050565b5f60208284031215610b3e575f80fd5b81356001600160a01b0381168114610b54575f80fd5b9392505050565b602080825282518282018190525f9190848201906040850190845b81811015610b9657835161ffff1683529284019291840191600101610b76565b50909695505050505050565b634e487b7160e01b5f52603260045260245ffd5b5f60208284031215610bc6575f80fd5b610b5482610ab0565b634e487b7160e01b5f52601160045260245ffd5b80820180821115610bf657610bf6610bcf565b92915050565b63ffffffff818116838216019080821115610c1957610c19610bcf565b5092915050565b63ffffffff828116828216039080821115610c1957610c19610bcf565b8082028115828204841417610bf657610bf6610bcf56fea2646970667358221220d310c0364971f419f3e3e094f0c5e8aec895f4f9b04ab194ccc31bfbe860a19864736f6c63430008180033"/*BYTECODE_END*/;
+const CHAIN_HEX = "0x4c18"; // 19480
+const RPC_URL = "https://rpc.testnet.qms.finance";
+const EXPLORER = "https://testnet.qmsscan.io";
+const $ = (id) => document.getElementById(id);
+
+async function rpcCall(method, params) {
+  const res = await fetch(RPC_URL, {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  });
+  const json = await res.json();
+  if (json.error) throw new Error(json.error.message || "RPC error");
+  return json.result;
+}
+
+$("deployBtn").addEventListener("click", async () => {
+  const status = $("status");
+  if (!window.ethereum) { status.innerHTML = '<span class="err">No EVM wallet found. Install MetaMask or Rabby.</span>'; return; }
+  if (!BYTECODE || BYTECODE === "0x") { status.innerHTML = '<span class="err">Bytecode not embedded yet — run contracts/compile-and-test.mjs first.</span>'; return; }
+  $("deployBtn").disabled = true;
+  try {
+    status.innerHTML = '<span class="wait">Connecting wallet…</span>';
+    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    const from = accounts[0];
+    try {
+      await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_HEX }] });
+    } catch (e) {
+      if (e && e.code === 4902) {
+        await window.ethereum.request({
+          method: "wallet_addEthereumChain",
+          params: [{
+            chainId: CHAIN_HEX, chainName: "QMS Testnet",
+            nativeCurrency: { name: "QMS", symbol: "QMS", decimals: 18 },
+            rpcUrls: [RPC_URL], blockExplorerUrls: [EXPLORER],
+          }],
+        });
+      } else throw e;
+    }
+    const bal = await rpcCall("eth_getBalance", [from, "latest"]);
+    if (BigInt(bal) === 0n) {
+      status.innerHTML = '<span class="err">This wallet has 0 test QMS. Claim from the ' +
+        '<a href="https://faucet.testnet.qms.finance" target="_blank" rel="noopener">faucet</a> first, then retry.</span>';
+      $("deployBtn").disabled = false;
+      return;
+    }
+    status.innerHTML = '<span class="wait">Confirm the deployment in your wallet…</span>';
+    const hash = await window.ethereum.request({
+      method: "eth_sendTransaction",
+      params: [{ from, data: BYTECODE }],
+    });
+    status.innerHTML = `<span class="wait">Deploying… <a href="${EXPLORER}/tx/${hash}" target="_blank" rel="noopener">transaction</a></span>`;
+    let receipt = null;
+    for (let i = 0; i < 90 && !receipt; i++) {
+      receipt = await rpcCall("eth_getTransactionReceipt", [hash]);
+      if (!receipt) await new Promise((r) => setTimeout(r, 2000));
+    }
+    if (!receipt) throw new Error("Timed out waiting for receipt — check the transaction on the explorer.");
+    if (receipt.status !== "0x1" || !receipt.contractAddress) throw new Error("Deployment reverted.");
+    status.innerHTML = '<span class="ok">Deployed successfully.</span>';
+    $("addr").textContent = receipt.contractAddress;
+    $("explorerLink").href = `${EXPLORER}/address/${receipt.contractAddress}`;
+    $("result").hidden = false;
+    $("copyBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(receipt.contractAddress);
+      $("copyBtn").textContent = "Copied ✓";
+    });
+  } catch (e) {
+    status.innerHTML = `<span class="err">${e.message || e}</span>`;
+    $("deployBtn").disabled = false;
+  }
+});
+</script>
+</body>
+</html>

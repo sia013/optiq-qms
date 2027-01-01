@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiQ — Portfolio optimization as useful work · QMS Testnet</title>
+<meta name="description" content="OptiQ formulates portfolio optimization as a QUBO useful-work problem, solves it, and records the job and best solution on QMS Testnet.">
+<style>
+  :root{
+    --bg:#07090f; --card:#0e1220; --card2:#121830; --line:#1e2745;
+    --text:#eef1ff; --muted:#98a2c3; --accent:#a78bfa; --accent2:#22d3ee;
+    --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1100px 550px at 75% -10%,#2a1e5c55,transparent),radial-gradient(900px 500px at 5% 0%,#0e3a4a55,transparent),var(--bg);
+    color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 18px 90px}
+  header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{font-size:26px;font-weight:900;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .badge{border:1px solid #4c3a8a;background:#1d1540;color:#cdbffb;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700}
+  .spacer{flex:1}
+  button{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--text);
+    border-radius:12px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer}
+  button:hover{border-color:#3b4a7d}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.primary{background:linear-gradient(135deg,#7c5cf0,#4f46e5);border-color:#7c5cf0;color:#fff}
+  button.ghost{background:transparent}
+  a{color:var(--accent2)}
+  h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:34px 0 10px;letter-spacing:-.02em;max-width:760px}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:17px;line-height:1.55;max-width:680px;margin:0 0 8px}
+  .grid{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;margin-top:26px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:22px}
+  .card h2{margin:0 0 4px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .hint{color:var(--muted);font-size:13px;line-height:1.5}
+  .assets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .asset{border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;user-select:none;background:#0b0f1d}
+  .asset.off{opacity:.38}
+  .asset .sym{font-weight:900;font-size:16px}
+  .asset .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+  .asset .meta{color:var(--muted);font-size:12px;margin-top:3px;line-height:1.45}
+  label{display:block;font-size:13px;color:var(--muted);font-weight:700;margin:16px 0 7px}
+  label b{color:var(--text);float:right}
+  input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+  input[type=number],input[type=text]{width:100%;background:#0b0f1d;border:1px solid var(--line);color:var(--text);
+    border-radius:12px;padding:12px 14px;font-size:16px}
+  .chartwrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .donut{width:min(300px,78vw);height:auto;flex:none}
+  .legend{flex:1;min-width:210px}
+  .row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:15px}
+  .row .dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .row .sym{font-weight:800;width:52px}
+  .bar{flex:1;height:9px;background:#1a2140;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;transition:width .35s ease}
+  .row .pct{width:52px;text-align:right;font-weight:800}
+  .row .amt{width:86px;text-align:right;color:var(--muted);font-size:13px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#0b0f1d;border:1px solid var(--line);border-radius:14px;padding:13px}
+  .stat .k{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .stat .v{font-size:21px;font-weight:900;margin-top:4px}
+  .stat .d{font-size:12px;margin-top:3px;color:var(--muted)}
+  .stat .d.up{color:var(--good)} .stat .d.down{color:var(--bad)}
+  .steps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  @media(max-width:700px){.steps{grid-template-columns:1fr}}
+  .step{background:#0b0f1d;border:1px solid var(--line);border-radius:16px;padding:17px}
+  .step .n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#241a52;color:#cdbffb;
+    align-items:center;justify-content:center;font-weight:900;font-size:14px;margin-bottom:9px}
+  .step h3{margin:0 0 6px;font-size:17px}
+  .step p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 13px}
+  .status{margin-top:12px;font-size:14px;line-height:1.6;min-height:22px;word-break:break-all}
+  .status .ok{color:var(--good)} .status .err{color:var(--bad)} .status .wait{color:var(--warn)}
+  .pending{border:1px dashed #4c3a8a;background:#150f30;border-radius:14px;padding:14px 16px;margin-top:14px;font-size:14px;line-height:1.6;color:#d8ceff}
+  .jobs{margin-top:14px}
+  .job{display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding:11px 0;font-size:14px}
+  .job .id{font-weight:900}
+  .job .muted{color:var(--muted)}
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  @media(max-width:760px){.how{grid-template-columns:1fr}}
+  .how .card p{color:var(--muted);line-height:1.6;font-size:14.5px;margin:8px 0 0}
+  .how .card h3{margin:0;font-size:17px}
+  footer{position:fixed;left:16px;bottom:14px;display:flex;align-items:center;gap:8px;
+    background:#0b0f1ddd;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13.5px;backdrop-filter:blur(6px)}
+  footer a{display:inline-flex;color:var(--text);text-decoration:none;font-weight:700;align-items:center;gap:7px}
+  .disclaimer{color:#6b7594;font-size:12.5px;line-height:1.6;margin-top:26px;max-width:760px}
+  .walletinfo{font-size:13.5px;color:var(--muted)}
+  .walletinfo b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Opti<span>Q</span></div>
+    <span class="badge">QMS Testnet</span>
+    <div class="spacer"></div>
+    <span class="walletinfo" id="walletInfo"></span>
+    <button id="walletBtn" class="primary">Connect wallet</button>
+    <button id="disconnectBtn" class="ghost" hidden>Disconnect</button>
+  </header>
+
+  <h1>Portfolio optimization,<br>solved as <span class="grad">useful work.</span></h1>
+  <p class="sub">Pick assets and risk. OptiQ formulates the allocation as a QUBO problem —
+  the problem class QMS miners solve — finds the best mix, and records the job and solution onchain.</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1 · Problem</h2>
+      <div class="hint">Demo assumptions for testnet — not market data.</div>
+      <div class="assets" id="assets"></div>
+
+      <label for="budget">Budget (USD)</label>
+      <input type="number" id="budget" value="10000" min="0" step="100">
+
+      <label for="risk">Risk aversion <b id="riskVal">50</b></label>
+      <input type="range" id="risk" min="0" max="100" value="50">
+
+      <label for="maxAlloc">Max per asset <b id="maxAllocVal">60%</b></label>
+      <input type="range" id="maxAlloc" min="25" max="100" step="5" value="60">
+
+      <p class="hint" id="solverNote" style="margin-top:14px"></p>
+    </section>
+
+    <section class="card">
+      <h2>2 · Optimal allocation</h2>
+      <div class="chartwrap" style="margin-top:14px">
+        <svg class="donut" id="donut" viewBox="0 0 200 200" role="img" aria-label="Allocation chart"></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <p class="hint" style="margin-top:12px">Baseline: equal weight across selected assets. Expected return and volatility use the demo assumptions above.</p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2>3 · Record on QMS</h2>
+    <div class="hint" id="registryStatus">Checking registry…</div>
+    <div id="pendingBox" class="pending" hidden>
+      <b>Contract deployment pending.</b> The optimizer above works fully in demo mode.
+      Once the OptiQRegistry contract is deployed on QMS Testnet, paste its address here to enable onchain recording:
+      <div style="display:flex;gap:10px;margin-top:11px;flex-wrap:wrap">
+        <input type="text" id="registryInput" placeholder="0x…" style="flex:1;min-width:240px">
+        <button id="registrySave">Use address</button>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="n">1</span>
+        <h3>Record job</h3>
+        <p>Commits this problem — assets, assumptions, risk, cap — as a hash on QMS Testnet.</p>
+        <button id="createJobBtn" class="primary" disabled>Record job</button>
+        <div class="status" id="jobStatus"></div>
+      </div>
+      <div class="step">
+        <span class="n">2</span>
+        <h3>Submit solution</h3>
+        <p>Sends the allocation weights and score. The contract verifies the constraints and keeps the best solution per job.</p>
+        <button id="submitBtn" class="primary" disabled>Submit solution</button>
+        <div class="status" id="submitStatus"></div>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:14px">
+      Need test QMS for gas? <a href="https://faucet.testnet.qms.finance" target="_blank" rel="noopener">QMS faucet</a> ·
+      Explorer: <a href="https://testnet.qmsscan.io" target="_blank" rel="noopener">testnet.qmsscan.io</a> ·
+      Chain ID 19480
+    </p>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Jobs &amp; best solvers</h2>
+    <div class="hint" id="jobsSummary">—</div>
+    <div class="jobs" id="jobsList"></div>
+  </section>
+
+  <div class="how">
+    <div class="card"><h3>Why QMS?</h3>
+      <p>QMS miners earn by solving optimization problems instead of hashing. Portfolio optimization is the first planned use case of its useful-work marketplace — OptiQ is built for exactly that.</p></div>
+    <div class="card"><h3>How it works</h3>
+      <p>The allocation is discretized into 1% units — a binary QUBO problem. A solver searches it with simulated annealing, then the registry contract verifies weights sum to 100% and respect the cap.</p></div>
+    <div class="card"><h3>Honest status</h3>
+      <p>Testnet MVP. The solver currently runs in your browser; the QMS useful-work marketplace is not live yet. Next: solver leaderboard, QWAP rebalance, daily QUBO challenge.</p></div>
+  </div>
+
+  <p class="disclaimer">OptiQ runs on QMS Testnet. Test tokens have no value. Asset returns, volatilities and correlations shown are demo assumptions, not market data or forecasts. Nothing here is financial advice.</p>
+</div>
+
+<footer>
+  <span>Built by siya</span>
+  <a href="https://github.com/sia013" target="_blank" rel="noopener" aria-label="siya on GitHub">
+    <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    GitHub
+  </a>
+</footer>
+
+<script type="module">
+import { ASSETS, CORRELATIONS, solve } from "./js/solver.js";
+import { keccak256, selector, utf8Bytes } from "./js/keccak.js";
+
+// ---- config ----
+const CHAIN_ID = 19480;
+const CHAIN_HEX = "0x4c18";
+const RPC_URL = "https://rpc.testnet.qms.finance";
+const EXPLORER = "https://testnet.qmsscan.io";
+// OptiQRegistry deployed by siya on QMS Testnet (2027-01-01).
+// ?registry=0x… overrides; paste-address box remains as fallback.
+const REGISTRY_ADDRESS = "0xf4397d28b6f92bd2c4e3236cf48493dc055fa327";
+const registryFromUrl = new URLSearchParams(location.search).get("registry") || "";
+let registry = (registryFromUrl || REGISTRY_ADDRESS || localStorage.getItem("optiq_registry") || "").trim();
+if (!/^0x[0-9a-fA-F]{40}$/.test(registry)) registry = "";
+
+const $ = (id) => document.getElementById(id);
+const enabled = ASSETS.map(() => true);
+let result = null;
+let account = null;
+let currentJobId = null;
+let currentProblemHash = null;
+
+// ---- optimizer UI ----
+function renderAssets() {
+  $("assets").innerHTML = ASSETS.map((a, i) => `
+    <div class="asset ${enabled[i] ? "" : "off"}" data-i="${i}" role="button" aria-pressed="${enabled[i]}">
+      <div class="sym"><span class="dot" style="background:${a.color}"></span>${a.symbol}</div>
+      <div class="meta">demo return ${(a.expReturn * 100).toFixed(0)}% · vol ${(a.volatility * 100).toFixed(0)}%</div>
+    </div>`).join("");
+  document.querySelectorAll(".asset").forEach((el) => {
+    el.addEventListener("click", () => {
+      const i = Number(el.dataset.i);
+      if (enabled[i] && enabled.filter(Boolean).length <= 2) return;
+      enabled[i] = !enabled[i];
+      renderAssets();
+      runSolve();
+    });
+  });
+}
+
+function donut(weights) {
+  const r = 78, c = 2 * Math.PI * r;
+  let offset = 0, parts = "";
+  weights.forEach((w, i) => {
+    if (w <= 0) return;
+    const len = w * c;
+    parts += `<circle cx="100" cy="100" r="${r}" fill="none" stroke="${ASSETS[i].color}" stroke-width="30"
+      stroke-dasharray="${Math.max(len - 2, 0)} ${c - len + 2}" stroke-dashoffset="${-offset}"
+      transform="rotate(-90 100 100)"/>`;
+    offset += len;
+  });
+  const top = weights.indexOf(Math.max(...weights));
+  $("donut").innerHTML = parts +
+    `<text x="100" y="96" text-anchor="middle" fill="#eef1ff" font-size="21" font-weight="900">${ASSETS[top].symbol} ${(weights[top] * 100).toFixed(0)}%</text>
+     <text x="100" y="118" text-anchor="middle" fill="#98a2c3" font-size="12">largest allocation</text>`;
+}
+
+function runSolve() {
+  const risk = Number($("risk").value) / 100;
+  const maxAlloc = Number($("maxAlloc").value) / 100;
+  const budget = Math.max(0, Number($("budget").value) || 0);
+  $("riskVal").textContent = $("risk").value;
+  $("maxAllocVal").textContent = $("maxAlloc").value + "%";
+  const t0 = performance.now();
+  try {
+    result = solve({ risk, maxAlloc, enabled });
+  } catch (e) {
+    $("solverNote").textContent = e.message;
+    return;
+  }
+  const ms = Math.max(1, Math.round(performance.now() - t0));
+  $("solverNote").textContent =
+    `QUBO search: ${result.iterations.toLocaleString()} annealing steps in ${ms} ms · score ${result.score.toFixed(4)} vs equal-weight ${result.baseline.score.toFixed(4)}.`;
+
+  donut(result.weights);
+  $("legend").innerHTML = ASSETS.map((a, i) => `
+    <div class="row">
+      <span class="dot" style="background:${a.color}"></span>
+      <span class="sym">${a.symbol}</span>
+      <span class="bar"><i style="width:${result.weights[i] * 100}%;background:${a.color}"></i></span>
+      <span class="pct">${(result.weights[i] * 100).toFixed(0)}%</span>
+      <span class="amt">$${(budget * result.weights[i]).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+    </div>`).join("");
+
+  const s = result.stats, b = result.baseline.stats;
+  const delta = (v, base, invert = false) => {
+    const d = (v - base) * 100;
+    const good = invert ? d < 0 : d > 0;
+    return `<div class="d ${Math.abs(d) < 0.05 ? "" : good ? "up" : "down"}">${d >= 0 ? "+" : ""}${d.toFixed(1)} vs baseline</div>`;
+  };
+  $("stats").innerHTML = `
+    <div class="stat"><div class="k">Expected return</div><div class="v">${(s.expReturn * 100).toFixed(1)}%</div>${delta(s.expReturn, b.expReturn)}</div>
+    <div class="stat"><div class="k">Volatility</div><div class="v">${(s.volatility * 100).toFixed(1)}%</div>${delta(s.volatility, b.volatility, true)}</div>
+    <div class="stat"><div class="k">Sharpe-like</div><div class="v">${s.sharpe.toFixed(2)}</div><div class="d">baseline ${b.sharpe.toFixed(2)}</div></div>
+    <div class="stat"><div class="k">Objective score</div><div class="v">${result.score.toFixed(3)}</div><div class="d">baseline ${result.baseline.score.toFixed(3)}</div></div>`;
+
+  // New problem => previous onchain job no longer matches.
+  currentJobId = null;
+  currentProblemHash = null;
+  $("jobStatus").innerHTML = "";
+  $("submitStatus").innerHTML = "";
+  updateOnchainButtons();
+}
+
+["risk", "maxAlloc", "budget"].forEach((id) => $(id).addEventListener("input", runSolve));
+
+// ---- wallet (no silent auto-reconnect: only on explicit click) ----
+async function ensureQmsChain() {
+  try {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_HEX }] });
+  } catch (e) {
+    if (e && e.code === 4902) {
+      await window.ethereum.request({
+        method: "wallet_addEthereumChain",
+        params: [{
+          chainId: CHAIN_HEX, chainName: "QMS Testnet",
+          nativeCurrency: { name: "QMS", symbol: "QMS", decimals: 18 },
+          rpcUrls: [RPC_URL], blockExplorerUrls: [EXPLORER],
+        }],
+      });
+    } else throw e;
+  }
+}
+
+async function refreshBalance() {
+  if (!account) { $("walletInfo").textContent = ""; return; }
+  try {
+    const bal = await rpcCall("eth_getBalance", [account, "latest"]);
+    const qms = Number(BigInt(bal)) / 1e18;
+    $("walletInfo").innerHTML =
+      `<b>${account.slice(0, 6)}…${account.slice(-4)}</b> · ${qms.toFixed(3)} QMS`;
+  } catch { $("walletInfo").innerHTML = `<b>${account.slice(0, 6)}…${account.slice(-4)}</b>`; }
+}
+
+$("walletBtn").addEventListener("click", async () => {
+  if (!window.ethereum) { alert("No EVM wallet found. Install MetaMask or Rabby, then reload."); return; }
+  try {
+    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    account = accounts[0];
+    await ensureQmsChain();
+    $("walletBtn").hidden = true;
+    $("disconnectBtn").hidden = false;
+    await refreshBalance();
+    updateOnchainButtons();
+  } catch (e) {
+    alert("Wallet connection failed: " + (e.message || e));
+  }
+});
+
+$("disconnectBtn").addEventListener("click", () => {
+  account = null;
+  $("walletBtn").hidden = false;
+  $("disconnectBtn").hidden = true;
+  $("walletInfo").textContent = "";
+  updateOnchainButtons();
+});
+
+// ---- chain helpers ----
+async function rpcCall(method, params) {
+  const res = await fetch(RPC_URL, {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  });
+  const json = await res.json();
+  if (json.error) throw new Error(json.error.message || "RPC error");
+  return json.result;
+}
+const word = (v) => {
+  let x = BigInt(v);
+  if (x < 0n) x = (1n << 256n) + x;
+  return x.toString(16).padStart(64, "0");
+};
+const wordsOf = (hex) => {
+  const o = [];
+  for (let i = 2; i + 64 <= hex.length; i += 64) o.push(BigInt("0x" + hex.slice(i, i + 64)));
+  return o;
+};
+const addrOf = (w) => "0x" + w.toString(16).padStart(64, "0").slice(24);
+
+async function sendTx(data) {
+  await ensureQmsChain();
+  const hash = await window.ethereum.request({
+    method: "eth_sendTransaction",
+    params: [{ from: account, to: registry, data }],
+  });
+  for (let i = 0; i < 90; i++) {
+    const receipt = await rpcCall("eth_getTransactionReceipt", [hash]);
+    if (receipt) {
+      if (receipt.status !== "0x1") throw new Error("Transaction reverted");
+      return { hash, receipt };
+    }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  throw new Error("Timed out waiting for receipt");
+}
+
+function problemDefinition() {
+  return {
+    app: "OptiQ", version: 1, chainId: CHAIN_ID,
+    assets: ASSETS.map((a, i) => enabled[i] ? {
+      symbol: a.symbol, expReturn: a.expReturn, volatility: a.volatility,
+    } : null).filter(Boolean),
+    correlations: CORRELATIONS,
+    budgetUsd: Math.max(0, Number($("budget").value) || 0),
+    riskBps: Number($("risk").value) * 100,
+    maxAllocBps: Number($("maxAlloc").value) * 100,
+    demoAssumptions: true,
+  };
+}
+
+function updateOnchainButtons() {
+  const ready = !!registry && !!account;
+  $("createJobBtn").disabled = !ready;
+  $("submitBtn").disabled = !(ready && currentJobId !== null);
+  $("pendingBox").hidden = !!registry;
+  $("registryStatus").innerHTML = registry
+    ? `Registry: <a href="${EXPLORER}/address/${registry}" target="_blank" rel="noopener">${registry}</a>` +
+      (account ? "" : " · Connect your wallet to record a job.")
+    : "Demo mode — optimizer is live, onchain recording activates after contract deployment.";
+}
+
+$("registrySave").addEventListener("click", () => {
+  const v = $("registryInput").value.trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(v)) { alert("Enter a valid contract address (0x…)."); return; }
+  registry = v;
+  localStorage.setItem("optiq_registry", v);
+  updateOnchainButtons();
+  loadJobs();
+});
+
+const JOB_CREATED_TOPIC = keccak256(utf8Bytes("JobCreated(uint256,address,bytes32,uint8,uint16,uint16)"));
+
+$("createJobBtn").addEventListener("click", async () => {
+  const el = $("jobStatus");
+  try {
+    el.innerHTML = `<span class="wait">Waiting for wallet…</span>`;
+    const problem = problemDefinition();
+    currentProblemHash = keccak256(utf8Bytes(JSON.stringify(problem)));
+    const assetCount = problem.assets.length;
+    const data = selector("createJob(bytes32,uint8,uint16,uint16)") +
+      currentProblemHash.slice(2) + word(assetCount) + word(problem.riskBps) + word(problem.maxAllocBps);
+    const { hash, receipt } = await sendTx(data);
+    const log = (receipt.logs || []).find((l) => l.topics && l.topics[0] === JOB_CREATED_TOPIC);
+    currentJobId = log ? Number(BigInt(log.topics[1])) : null;
+    el.innerHTML = `<span class="ok">Job #${currentJobId} recorded.</span> ` +
+      `<a href="${EXPLORER}/tx/${hash}" target="_blank" rel="noopener">View transaction</a>`;
+    updateOnchainButtons();
+    loadJobs();
+    refreshBalance();
+  } catch (e) {
+    el.innerHTML = `<span class="err">${e.message || e}</span>`;
+  }
+});
+
+$("submitBtn").addEventListener("click", async () => {
+  const el = $("submitStatus");
+  try {
+    if (!result || currentJobId === null) return;
+    el.innerHTML = `<span class="wait">Waiting for wallet…</span>`;
+    const weights = ASSETS.map((a, i) => enabled[i] ? result.weightsBps[i] : null).filter((x) => x !== null);
+    const data = selector("submitSolution(uint256,uint16[],int256)") +
+      word(currentJobId) + word(96) + word(result.scoreInt) + word(weights.length) +
+      weights.map((w) => word(w)).join("");
+    const { hash } = await sendTx(data);
+    el.innerHTML = `<span class="ok">Solution submitted for job #${currentJobId} (score ${result.scoreInt}).</span> ` +
+      `<a href="${EXPLORER}/tx/${hash}" target="_blank" rel="noopener">View transaction</a>`;
+    loadJobs();
+    refreshBalance();
+  } catch (e) {
+    el.innerHTML = `<span class="err">${e.message || e}</span>`;
+  }
+});
+
+// ---- jobs / leaderboard (read-only via public RPC) ----
+async function loadJobs() {
+  const summary = $("jobsSummary"), list = $("jobsList");
+  if (!registry) {
+    summary.textContent = "No registry deployed yet — jobs and best solvers will appear here after deployment.";
+    list.innerHTML = "";
+    return;
+  }
+  try {
+    const totalJobs = Number(wordsOf(await rpcCall("eth_call",
+      [{ to: registry, data: selector("totalJobs()") }, "latest"]))[0]);
+    const totalSolutions = Number(wordsOf(await rpcCall("eth_call",
+      [{ to: registry, data: selector("totalSolutions()") }, "latest"]))[0]);
+    summary.textContent = `${totalJobs} job${totalJobs === 1 ? "" : "s"} · ${totalSolutions} solution${totalSolutions === 1 ? "" : "s"} recorded on QMS Testnet.`;
+    if (totalJobs === 0) { list.innerHTML = `<div class="job"><span class="muted">No jobs yet — record the first one above.</span></div>`; return; }
+    const rows = [];
+    for (let id = totalJobs - 1; id >= Math.max(0, totalJobs - 8); id--) {
+      const w = wordsOf(await rpcCall("eth_call",
+        [{ to: registry, data: selector("getJob(uint256)") + word(id) }, "latest"]));
+      const bestSolver = addrOf(w[7]);
+      const hasBest = bestSolver !== "0x0000000000000000000000000000000000000000";
+      const bestScore = w[8] > (1n << 255n) ? Number(w[8] - (1n << 256n)) : Number(w[8]);
+      rows.push(`<div class="job">
+        <span class="id">Job #${id}</span>
+        <span class="muted">${Number(w[2])} assets · risk ${Number(w[3]) / 100} · cap ${Number(w[4]) / 100}%</span>
+        <span class="muted">${Number(w[6])} solution${Number(w[6]) === 1 ? "" : "s"}</span>
+        ${hasBest ? `<span>best <b>${bestScore}</b> by <a href="${EXPLORER}/address/${bestSolver}" target="_blank" rel="noopener">${bestSolver.slice(0, 6)}…${bestSolver.slice(-4)}</a></span>`
+                  : `<span class="muted">no solution yet</span>`}
+      </div>`);
+    }
+    list.innerHTML = rows.join("");
+  } catch (e) {
+    summary.textContent = "Could not read registry from QMS RPC: " + (e.message || e);
+  }
+}
+
+renderAssets();
+runSolve();
+updateOnchainButtons();
+loadJobs();
+</script>
+</body>
+</html>

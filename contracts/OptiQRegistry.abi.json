@@ -1,0 +1,332 @@
+[
+  {
+    "inputs": [],
+    "name": "InvalidAssetCount",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "InvalidMaxAlloc",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "InvalidRisk",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "JobNotFound",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "WeightAboveMaxAlloc",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "WeightsMustSumTo10000",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "WrongWeightsLength",
+    "type": "error"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "jobId",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "solver",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "int256",
+        "name": "score",
+        "type": "int256"
+      }
+    ],
+    "name": "BestSolutionUpdated",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "jobId",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "creator",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "bytes32",
+        "name": "problemHash",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8",
+        "name": "assetCount",
+        "type": "uint8"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint16",
+        "name": "riskBps",
+        "type": "uint16"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint16",
+        "name": "maxAllocBps",
+        "type": "uint16"
+      }
+    ],
+    "name": "JobCreated",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "jobId",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "solver",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "int256",
+        "name": "score",
+        "type": "int256"
+      },
+      {
+        "indexed": false,
+        "internalType": "bool",
+        "name": "isBest",
+        "type": "bool"
+      }
+    ],
+    "name": "SolutionSubmitted",
+    "type": "event"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "problemHash",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint8",
+        "name": "assetCount",
+        "type": "uint8"
+      },
+      {
+        "internalType": "uint16",
+        "name": "riskBps",
+        "type": "uint16"
+      },
+      {
+        "internalType": "uint16",
+        "name": "maxAllocBps",
+        "type": "uint16"
+      }
+    ],
+    "name": "createJob",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "jobId",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "jobId",
+        "type": "uint256"
+      }
+    ],
+    "name": "getBestWeights",
+    "outputs": [
+      {
+        "internalType": "uint16[]",
+        "name": "",
+        "type": "uint16[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "jobId",
+        "type": "uint256"
+      }
+    ],
+    "name": "getJob",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "creator",
+        "type": "address"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "problemHash",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint8",
+        "name": "assetCount",
+        "type": "uint8"
+      },
+      {
+        "internalType": "uint16",
+        "name": "riskBps",
+        "type": "uint16"
+      },
+      {
+        "internalType": "uint16",
+        "name": "maxAllocBps",
+        "type": "uint16"
+      },
+      {
+        "internalType": "uint64",
+        "name": "createdAt",
+        "type": "uint64"
+      },
+      {
+        "internalType": "uint32",
+        "name": "solutionCount",
+        "type": "uint32"
+      },
+      {
+        "internalType": "address",
+        "name": "bestSolver",
+        "type": "address"
+      },
+      {
+        "internalType": "int256",
+        "name": "bestScore",
+        "type": "int256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "solver",
+        "type": "address"
+      }
+    ],
+    "name": "solverStats",
+    "outputs": [
+      {
+        "internalType": "uint32",
+        "name": "solutionsSubmitted",
+        "type": "uint32"
+      },
+      {
+        "internalType": "uint32",
+        "name": "jobsCreated",
+        "type": "uint32"
+      },
+      {
+        "internalType": "uint32",
+        "name": "bestCount",
+        "type": "uint32"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "jobId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint16[]",
+        "name": "weightsBps",
+        "type": "uint16[]"
+      },
+      {
+        "internalType": "int256",
+        "name": "score",
+        "type": "int256"
+      }
+    ],
+    "name": "submitSolution",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "isBest",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "totalJobs",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "totalSolutions",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  }
+]

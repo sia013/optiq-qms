@@ -1,0 +1,1 @@
+{"devDependencies":{"ganache":"^7.9.2","js-sha3":"^0.9.3","solc":"0.8.24"},"name":"optiq-qms-contracts","private":true,"scripts":{"test":"node compile-and-test.mjs"},"type":"module"}
